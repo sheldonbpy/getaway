@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Getaway</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="A 3D police chase in your browser where every car on the road is yours to steal. Free on phone and computer.">
+<meta property="og:title" content="Getaway">
+<meta property="og:description" content="Every car in this city is yours to take. A free 3D police chase for phone and computer.">
+<meta property="og:image" content="https://sheldonbpy.github.io/getaway/thumb.jpg">
+<meta property="og:url" content="https://sheldonbpy.github.io/getaway/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070a14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+}}
+</script>
+</head>
+<body class="title">
+<canvas id="view" aria-label="Getaway game view"></canvas>
+
+<div id="hud">
+  <div id="cash"><b id="score">$0</b><span id="chase"></span></div>
+  <div id="heat" aria-label="Heat level"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="combo"><b>x2</b><u></u></div>
+  <div id="bars">
+    <label>Car<s><em id="hp"></em></s></label>
+    <label>Boost<s><em id="bo"></em></s></label>
+  </div>
+  <div id="speed"><b>0</b> km/h</div>
+  <div id="pops"></div>
+  <div id="toast"></div>
+  <div id="bust"><span>Getting boxed in</span><s><em></em></s></div>
+  <div id="charge" data-k="0"><u></u></div>
+  <div id="mark" class="mk"><i></i><span></span></div><div id="mark2" class="mk"><i></i><span></span></div><div id="mark3" class="mk"><i></i><span></span></div>
+  <div id="take"><i></i><span></span></div>
+  <canvas id="radar" width="260" height="260"></canvas>
+  <div id="radio" aria-live="off"></div><div id="hidden"></div>
+  <div id="hint"></div>
+  <div id="behind" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div id="hurt"></div>
+
+<button id="boostBtn" class="pad" aria-label="Boost">Boost</button>
+<button id="takeBtn" class="pad" aria-label="Take the nearest car">Take</button>
+<div id="corner">
+  <button id="muteBtn" aria-label="Sound on or off">Sound on</button>
+  <button id="pauseBtn" aria-label="Pause">Pause</button>
+</div>
+
+<section id="title">
+  <div id="purse">Bank <b id="bank">$0</b></div>
+  <h1>Getaway</h1>
+  <p id="best"></p>
+  <div class="row"><button id="play" class="go">Drive</button><button id="openGarage" class="alt">Garage <small id="count"></small></button><button id="openScores" class="alt">Scores</button></div>
+  <button id="daily"></button>
+  <div id="jobBox"><h3>Jobs</h3><ul id="jobs"></ul></div>
+</section>
+
+<section id="garage">
+  <header><button class="back alt">Back</button><span id="gCount"></span><div>Bank <b id="gBank">$0</b></div></header>
+  <div id="gList"></div>
+  <div id="gPanel">
+    <div id="gHead"><button id="prevCar" class="alt" aria-label="Previous car">&#8249;</button><h2 id="gName"></h2><button id="nextCar" class="alt" aria-label="Next car">&#8250;</button></div>
+    <b id="gClass"></b>
+    <p id="gAbout"></p>
+    <ul id="gStats"></ul>
+    <div id="gMods"><div id="gUps"></div><div id="gPaint"></div></div>
+    <p id="gSteal"></p>
+    <button id="buy" class="go"></button>
+  </div>
+</section>
+
+<section id="scores">
+  <header><button class="back alt">Back</button></header>
+  <div id="sBox">
+    <h2>Scores</h2>
+    <div id="tabs"><button id="tabAll">All time</button><button id="tabDay">Today</button></div>
+    <p id="sNote" aria-live="polite"></p>
+    <ol id="sList"></ol>
+    <label for="dareIn">Got a challenge code from a friend?</label>
+    <div class="row"><input id="dareIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="1A2B-3C4D"><button id="dareGo" class="alt">Race it</button></div>
+    <p id="dareMsg" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="over">
+  <h2 id="why">Busted</h2>
+  <p id="line"></p>
+  <div id="final">$0</div>
+  <div id="record"></div>
+  <div id="got"></div>
+  <ul id="stats"></ul>
+  <div class="row"><button id="again" class="go">Go again</button><button id="overGarage" class="alt">Garage</button><button id="overHome" class="alt">Menu</button></div>
+  <p id="money"><span id="banked"></span> <span id="nextCarLine"></span></p>
+  <button id="share" class="alt">Challenge a friend</button><p id="shareCode"></p>
+</section>
+
+<section id="house">
+  <h2>Safehouse</h2>
+  <p>You are carrying</p>
+  <div id="sCash">$0</div>
+  <p id="sCar"></p>
+  <div class="row"><button id="leave" class="go">Leave with it</button><button id="push" class="alt">Push on</button></div>
+  <p id="sRisk"></p>
+</section>
+
+<section id="paused">
+  <h2>Paused</h2>
+  <dl id="keys">
+    <div><dt>Steer</dt><dd class="pc">Left / Right or A / D</dd><dd class="ph">Hold the left or right side</dd></div>
+    <div><dt>Drift</dt><dd class="pc">Space while turning</dd><dd class="ph">Hold one side, add the other</dd></div>
+    <div><dt>Drift kick</dt><dd>Let go when the sparks turn blue, or wait for orange</dd></div>
+    <div><dt>Boost</dt><dd class="pc">Shift, W or Up</dd><dd class="ph">Boost button</dd></div>
+    <div><dt>Steal a car</dt><dd class="pc">F, when a car is marked</dd><dd class="ph">Take button, when it lights up</dd></div>
+    <div class="pc"><dt>Brake</dt><dd>S or Down</dd></div>
+  </dl>
+  <div class="row"><button id="resume" class="go">Keep driving</button><button id="quit" class="alt">Give up</button></div>
+</section>
+<div id="load">Starting the engine</div>
+
+<!-- The first script loads Three.js and shares it; the rest run after it, in order. -->
+<script type="module">
+import * as T from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
+window.THREE = {...T, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, ...BGU};
+</script>
+<script defer src="src/shared.js"></script>
+<script defer src="src/cars.js"></script>
+<script defer src="src/city.js"></script>
+<script defer src="src/fx.js"></script>
+<script defer src="src/audio.js"></script>
+<script defer src="src/meta.js"></script>
+<script defer src="src/game.js"></script>
+</body>
+</html>
